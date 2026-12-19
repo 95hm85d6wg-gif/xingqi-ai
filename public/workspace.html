@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta name="face-studio-cloud" content="true"><meta name="face-studio-draft-epoch" content="6c73b1b0-2098-4459-8e01-a30f089177a8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星启Ai · 星启创作台</title>
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/xingqi-theme.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark" aria-hidden="true">◈</span><h1>星启Ai</h1><span class="brand-sub">星启创作台</span></div><div class="tools"><button id="xq-admin-open" type="button" hidden>账户管理</button><button id="open-profile" type="button">参考脸档案</button><button id="set-login" type="button" hidden>设置账号</button><button id="sign-out" type="button" hidden>退出登录</button></div></header>
+  <main>
+    <nav class="workflow" aria-label="工作台">
+      <button type="button" data-mode="swap" aria-pressed="true">AI 换脸</button>
+      <button type="button" data-mode="create" aria-pressed="false">AI 生图</button>
+      <button type="button" data-mode="styles" aria-pressed="false">风格库</button>
+    </nav>
+    <div id="output-jobs" class="analysis-note" aria-live="polite" hidden></div>
+    <nav class="workflow" id="swap-flow" aria-label="换脸流程">
+      <button type="button" data-step="target" aria-pressed="true">目标图</button>
+      <button type="button" data-step="profile" aria-pressed="false">参考档案</button>
+      <button type="button" data-step="prompt" aria-pressed="false">换脸提示词</button>
+      <button type="button" data-step="review" aria-pressed="false">成品与验收</button>
+    </nav>
+    <div class="workspace">
+      <section class="panel">
+        <section data-pane="create" class="creative-pane" hidden>
+          <nav class="workflow creative-tools" aria-label="AI 生图功能">
+            <button type="button" data-creative-tool="create" aria-pressed="true">生图</button>
+            <button type="button" data-creative-tool="background" aria-pressed="false">换背景</button>
+            <button type="button" data-creative-tool="outfit" aria-pressed="false">换衣服</button>
+            <button type="button" data-creative-tool="hair" aria-pressed="false">换发型</button>
+          </nav>
+          <div id="create-compose">
+          <h2>你想拍什么？</h2>
+          <textarea id="create-idea" maxlength="2000" aria-label="描述想拍的照片" placeholder="例如：五星级酒店帅照，晚上拍，别太商务"></textarea>
+          <div class="action-row"><button id="create-plan" class="primary" type="button">生成拍摄方案</button><button id="create-generate" type="button">生成图片</button></div>
+          <p id="create-status" role="status"></p>
+          <div id="create-brief" hidden>
+            <label for="create-summary">拍摄方案</label><textarea id="create-summary" maxlength="600"></textarea>
+            <fieldset id="create-lock-panel" hidden><legend>跟随参考图的拍法</legend><div id="create-locks"></div></fieldset>
+            <details><summary>完整提示词与角度</summary><label for="create-angle">面部角度</label><select id="create-angle"><option value="front">正脸</option><option value="left">左斜侧</option><option value="right">右斜侧</option></select>
+            <textarea id="create-prompt" maxlength="5800" aria-label="完整生图提示词"></textarea></details>
+          </div>
+          </div>
+          <section id="hair-edit" aria-labelledby="hair-edit-title" hidden>
+            <div class="section-head"><h2 id="hair-edit-title">换发型</h2><button id="hair-profile" type="button">添加或更换自拍</button></div>
+            <fieldset id="hair-edit-controls" class="portrait-edit-controls">
+              <legend class="visually-hidden">换发型设置</legend>
+              <p class="hair-instruction">添加同一个人的正脸、左斜侧和右斜侧自拍。点选一张作为成片底图。</p>
+              <div id="hair-selfies" class="hair-options hair-selfies" role="group" aria-label="选择成片角度"></div>
+              <div class="hair-custom">
+                <div>
+                  <h3>自定义发型</h3>
+                  <p>可以上传一张能看清头顶、刘海和两侧发型的照片。</p>
+                  <div class="action-row">
+                    <button id="hair-custom-pick" type="button">上传参考图</button>
+                    <button id="hair-custom-remove" type="button" hidden>移除</button>
+                    <input id="hair-custom-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  </div>
+                  <p id="hair-custom-status" role="status"></p>
+                </div>
+                <button id="hair-custom-preview" type="button" aria-pressed="false" hidden>
+                  <img alt=""><strong>使用自定义参考</strong>
+                </button>
+              </div>
+              <h3>参考发型</h3>
+              <label class="visually-hidden" for="hair-search">搜索发型</label>
+              <input id="hair-search" type="search" maxlength="80" placeholder="搜索发型，如狼尾、波波、八字刘海">
+              <div id="hair-filters" class="workflow hair-filters" role="group" aria-label="筛选发型分类"></div>
+              <p id="hair-match-count" role="status"></p>
+              <div id="hair-presets" class="hair-options hair-presets" role="group" aria-label="选择参考发型"></div>
+              <button id="hair-more" class="hair-more" type="button" hidden>显示更多发型</button>
+              <div class="action-row"><button id="hair-generate" type="button" class="primary" disabled>生成换发型成片</button><p id="hair-ready"></p></div>
+            </fieldset>
+            <p id="hair-status" role="status"></p>
+          </section>
+          <section id="portrait-edit" aria-labelledby="portrait-edit-title" hidden>
+            <h2 id="portrait-edit-title">换背景</h2>
+            <fieldset id="portrait-edit-controls" class="portrait-edit-controls">
+              <legend class="visually-hidden">修改素材和范围</legend>
+              <div class="portrait-inputs">
+                <div>
+                  <label for="portrait-base">人物底图</label>
+                  <input id="portrait-base" type="file" accept="image/png,image/jpeg,image/webp">
+                  <button id="portrait-use-current" type="button" disabled>用当前成片</button>
+                  <p id="portrait-base-name" class="analysis-note"></p>
+                </div>
+                <div>
+                  <label id="portrait-reference-label" for="portrait-reference">实景背景图</label>
+                  <input id="portrait-reference" type="file" accept="image/png,image/jpeg,image/webp">
+                  <button id="portrait-remove-reference" type="button" hidden>移除参考图</button>
+                  <img id="portrait-reference-preview" alt="本次参考图" hidden>
+                </div>
+              </div>
+              <label id="portrait-description-label" for="portrait-description">想怎么改</label>
+              <textarea id="portrait-description" maxlength="1200" rows="3"></textarea>
+              <div id="portrait-garment-options" hidden>
+                <label for="portrait-part">换衣范围</label>
+                <select id="portrait-part">
+                  <option value="upper">上装</option><option value="lower">下装</option><option value="full">整套</option>
+                </select>
+                <label id="portrait-waist-label" for="portrait-waist">上下装分界</label>
+                <input id="portrait-waist" type="range" min="15" max="100" value="66">
+              </div>
+              <div id="portrait-position" class="portrait-inputs" hidden>
+                <label>左右位置 <input id="portrait-x" type="range" min="-40" max="40" value="0"></label>
+                <label>上下位置 <input id="portrait-y" type="range" min="-40" max="40" value="0"></label>
+                <label>人物大小 <input id="portrait-zoom" type="range" min="50" max="140" value="100"></label>
+              </div>
+              <div id="portrait-lighting-options" hidden>
+                <label class="check-line"><input id="portrait-lighting" type="checkbox" checked> 人物光影融合（多一次出图）</label>
+              </div>
+              <div class="action-row">
+                <button id="portrait-plan" type="button">生成提示词</button>
+                <button id="portrait-generate" class="primary" type="button">生成成片</button>
+              </div>
+              <p id="portrait-status" role="status"></p>
+              <div id="portrait-preview" class="portrait-preview" hidden></div>
+              <p id="portrait-preview-note" class="analysis-note" hidden></p>
+            </fieldset>
+          </section>
+          <div id="create-history-panel" hidden><h3>版本历史</h3><div id="create-history" class="creative-history"></div></div>
+          <div id="create-result" hidden>
+            <img id="create-image" class="result-preview" alt="AI 生图成品">
+            <div id="create-compare" class="review-images" hidden>
+              <figure id="create-reference-preview"><img id="create-compare-reference" alt="风格参考图"><figcaption>风格参考</figcaption></figure>
+              <figure id="create-parent-preview" hidden><img id="create-compare-parent" alt="修改前照片"><figcaption>修改前</figcaption></figure>
+              <figure><img id="create-compare-result" alt="本轮成片"><figcaption>本轮成片</figcaption></figure>
+            </div>
+            <p id="create-background-fusion" class="analysis-note" hidden></p>
+            <details id="create-edit-prompt-panel" hidden><summary>本轮提示词</summary><p id="create-edit-prompt"></p></details>
+            <div id="create-review-panel" hidden>
+              <button id="create-review" type="button">复核拍法</button>
+              <button id="create-light-review" type="button">修正光影</button>
+              <button id="create-hair-review" type="button">修正发型</button>
+              <ul id="create-review-findings"></ul>
+              <p id="create-review-suggestion" hidden></p>
+              <button id="create-adopt-review" type="button" hidden>采用复核建议</button>
+            </div>
+            <div class="action-row"><button id="create-download" class="primary" type="button">下载成片</button><button id="create-save" type="button" aria-describedby="create-save-status">另存一份</button><button id="create-favorite" type="button" aria-describedby="create-favorite-status">收藏这次拍法</button></div>
+            <p id="create-save-status" class="analysis-note" role="status"></p>
+            <div class="action-row"><p id="create-favorite-status" class="analysis-note" role="status"></p><button id="create-open-library" type="button" hidden>查看风格库</button></div>
+            <div id="create-text-refinement">
+            <label for="create-revision">沿用这张图继续改</label><textarea id="create-revision" maxlength="2000" placeholder="例如：保留人物、脸和衣服，背景换到酒店电梯口"></textarea>
+            <p id="create-light-note" hidden>本轮会额外提交风格图作为灯光参考。</p>
+            <button id="create-refine" type="button" aria-describedby="create-refine-status">按要求修改</button>
+            <p id="create-refine-status" class="analysis-note" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <section data-pane="styles" class="creative-pane" hidden>
+          <div class="section-head"><h2>风格库</h2><div class="action-row"><button id="style-import" type="button">批量导入照片</button><button id="style-analyze-all" class="primary" type="button" disabled>一键分析风格</button></div></div>
+          <input id="style-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          <p id="style-pending"></p><p id="style-status" class="analysis-note" role="status"></p><div id="style-cards" class="style-cards"></div>
+        </section>
+        <section data-pane="profile" hidden>
+          <div class="panel-head"><div><h2>五官坐标</h2><p id="profile-state" role="status"></p></div><button id="hair-profile-back" type="button" hidden>返回换发型</button></div>
+          <div class="profile-details">
+            <div class="action-row"><button id="ref-pick" type="button">导入参考照</button><button id="video-pick" type="button">导入视频</button><button id="video-remove" type="button" hidden disabled>删除视频</button><button id="default-pick" type="button">使用本地默认自拍</button></div>
+            <input id="ref-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <input id="video-file" type="file" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
+            <p id="video-status" class="analysis-note" role="status"></p>
+          </div>
+          <div class="profile-angles" id="profile-angles" aria-label="参考角度"></div>
+          <div class="profile-view"><canvas id="profile-canvas" aria-label="参考照片与五官坐标" hidden></canvas><img id="profile-photo-only" alt="手动选定的侧脸参考照" hidden><p id="profile-empty">导入参考照或视频后，在这里查看坐标。</p></div>
+          <div class="toolbar profile-tools"><label><input id="profile-grid" type="checkbox" checked> 显示坐标</label><button id="profile-side-auto" type="button" hidden>自动识别侧脸坐标</button><button id="profile-side-points" type="button" hidden>手动标注侧脸坐标</button><button id="profile-mark" type="button" aria-pressed="false">标记痣</button></div>
+          <div class="profile-details"><h3>五官位置与皮肤标记</h3><p id="profile-coordinate-note">两侧脸颊连线的中点为原点，脸宽为 1。X 向画面右，Y 向下。</p><div id="profile-points" class="point-list"></div><div id="profile-marks"></div></div>
+        </section>
+        <section data-pane="target">
+        <div class="panel-head"><div><h2>编辑画布</h2><p id="image-name">导入一张需要换脸的照片</p><p id="target-import-status" class="analysis-note" role="status"></p><p id="swap-draft-status" role="status"></p></div><button id="target-pick" type="button">导入原图</button><input id="target-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+        <div id="stage" class="stage">
+          <button id="empty" class="empty" type="button"><span aria-hidden="true">＋</span><strong>选择或拖入原图</strong><small>支持 JPG、PNG、WebP</small></button>
+          <div id="surface" class="surface" hidden><img id="original" alt="原图"><canvas id="overlay" aria-label="在原图上拖动圈选人脸"></canvas></div>
+        </div>
+        <div class="toolbar target-tools"><div class="tools"><button id="original-view" type="button" disabled>原图</button><button id="edit-view" type="button" aria-pressed="true" disabled>圈选人脸</button></div><div class="tools"><button id="clear" type="button" disabled>清除人脸圈选</button></div></div>
+        <p id="target-selection-status" class="profile-details" role="status"></p>
+        
+        <div class="toolbar target-tools"><div><label for="swap-change-hair">发型</label> <select id="swap-change-hair" aria-controls="swap-hair-options"><option value="original">保留目标原图发型</option><option value="reference">使用首选参考自拍的发型</option></select></div></div>
+        </section>
+        <section class="prompt-pane" data-pane="prompt" hidden>
+          <div class="panel-head"><div><h2>最终提示词</h2><p>确认目标选区后，根据参考档案生成本次出图要求。</p></div><button id="compose" type="button">生成换脸提示词</button></div>
+          <textarea id="final-prompt" aria-label="最终提示词" maxlength="6000" placeholder="生成提示词后，可在这里直接修改。"></textarea>
+          <p id="compose-state" role="status"></p>
+        </section>
+        <section class="review" data-pane="review" aria-labelledby="review-title" hidden>
+          <div class="section-head"><h2 id="review-title">人脸量化验收</h2><button id="review-pick" type="button">导入已有成品</button><input id="review-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+          <img id="result" class="result-preview" alt="生成的换脸图" hidden>
+          <div id="swap-download-row" class="action-row" hidden><button id="swap-download" class="primary" type="button">下载成片</button><p>可在浏览器的下载记录中找到图片。</p></div>
+          <div id="mask-comparison" class="review-images" hidden></div>
+          <div id="attempts" class="attempts"></div>
+          <p id="visual-check" role="status"></p>
+          <p id="program-check" class="analysis-note" role="status"></p>
+          <button id="review-use-proportion" type="button" hidden>按原图修正头肩比</button>
+          <details class="tolerance"><summary>验收设置</summary><p>比例容差默认 3 个百分点，角度容差用度。留空的项目会显示待设置。</p><div id="review-tolerances" class="point-list"></div></details>
+          <p id="review-status" role="status">生成后自动测量，也可以导入已有成品与参考脸对照。</p>
+          <div id="review-face-picker" class="review-face-picker" role="group" aria-label="选择要验收的人脸" hidden></div>
+          <button id="review-side-points" type="button" hidden>标注成品侧脸坐标</button>
+          <details id="review-content" hidden>
+            <summary>详细测量与端点</summary>
+            <div class="review-images">
+              <figure><canvas id="review-reference" aria-label="参考脸测量线"></canvas><figcaption id="review-reference-name">参考脸</figcaption></figure>
+              <figure><canvas id="review-candidate" aria-label="成品测量线"></canvas><figcaption>待验收成品</figcaption></figure>
+            </div>
+            <div class="review-table"><table><thead><tr><th scope="col">测量项</th><th scope="col">参考</th><th scope="col">成品</th><th scope="col">偏差</th><th scope="col">判定</th></tr></thead><tbody id="review-rows"></tbody></table></div>
+            <p>点击测量项查看端点、计算方式和待复核原因。</p>
+            <p id="review-measure-detail" aria-live="polite"></p>
+            <h3>面部轮廓复核</h3>
+            <div class="review-images" id="review-shape-previews" hidden>
+              <figure><img id="review-shape-reference" alt="参考脸局部"><figcaption>参考脸局部</figcaption></figure>
+              <figure><img id="review-shape-candidate" alt="成品脸局部"><figcaption>成品脸局部</figcaption></figure>
+            </div>
+            <ul id="review-shape-findings"></ul>
+          </details>
+          <div id="review-draft-panel" hidden>
+            <label for="review-correction">下一轮换脸提示词</label>
+            <button id="review-draft" type="button">深度复核</button>
+            <p id="review-draft-status" role="status"></p><ul id="review-checks"></ul>
+            
+            <p id="review-suggestion" hidden></p>
+            <button id="review-use-suggestion" type="button" hidden>采用新草稿</button>
+            <textarea id="review-correction" maxlength="6000" placeholder="生成后可编辑。确认时使用这里的完整换脸提示词。"></textarea>
+            <button id="review-retry" type="button">确认并重试</button>
+          </div>
+        </section>
+      </section>
+      <aside class="panel settings">
+        <section data-pane="create" hidden>
+          <div id="create-reference-panel">
+          <h2>本次参考脸</h2><p id="create-ref-note"></p><div id="create-refs" class="refs"></div>
+          <button id="create-profile" type="button">打开参考脸档案</button>
+          <div class="section-head prompt-head"><h2>风格参考</h2></div>
+          <label for="create-style">风格卡</label><select id="create-style"><option value="">自动匹配</option></select>
+          <label for="create-style-mode">拍法</label><select id="create-style-mode"><option value="recreate">按参考图复拍</option><option value="inspired">用同风格创作</option></select>
+          <p id="create-style-note"></p>
+          <img id="create-style-preview" class="result-preview" alt="本次匹配的风格图" hidden>
+          </div>
+        </section>
+        <section data-pane="styles" hidden><h2>保存位置</h2><p><code>D:\作业\风格库</code></p><p>可一次选择多张 JPG、PNG 或 WebP。照片和卡片资料会自动保存。</p></section>
+        <section data-pane="profile" hidden>
+          <div class="section-head"><h2>三视角参考照</h2><span id="count">0 / 3</span></div>
+          <p>左右以鼻尖朝向的画面方向为准，支持从斜侧到 90° 的侧脸。</p>
+          <div id="refs" class="refs"></div>
+          <p>视频在本机筛选，每个角度最多取一张。</p>
+          <label class="check-line"><input id="keep-video" type="checkbox" checked> 保存档案时在本机保留原视频</label>
+          <div class="action-row"><button id="match-video" type="button">按目标角度从视频选帧</button></div>
+          <p id="match-status" role="status"></p>
+          <div id="target-face-choices" class="review-face-picker" role="group" aria-label="选择目标脸" hidden></div>
+          <details id="target-view-fallback">
+            <summary>手动确认目标朝向</summary>
+            <div class="action-row">
+              <select id="target-direction" aria-label="鼻尖朝向"><option value="">选择鼻尖朝向</option><option value="left">朝画面左</option><option value="front">正面</option><option value="right">朝画面右</option></select>
+              <select id="target-turn" aria-label="转头程度"><option value="oblique">斜侧</option><option value="profile">接近正侧脸</option></select>
+              <select id="target-pitch" aria-label="头部俯仰"><option value="level">平视</option><option value="up">抬头</option><option value="down">低头</option></select>
+              <button id="suggest-target-view" type="button">AI 判断朝向</button>
+              <button id="confirm-target-view" type="button">确认朝向并选帧</button>
+            </div>
+            <p id="target-view-note" role="status"></p>
+          </details>
+          <div id="target-frame-choices" class="refs" hidden></div>
+          <p id="preferred-reference" role="status"></p>
+          <img id="match-preview" class="result-preview" alt="本次同角度参考帧" hidden>
+          <button id="match-coordinates" type="button" hidden>查看这帧的五官坐标</button>
+          <div class="section-head prompt-head"><label for="reference-prompt">参考脸描述</label><button id="analyze-reference" type="button">AI 分析参考脸</button></div>
+          <textarea id="reference-prompt" maxlength="3000" placeholder="AI 分析后可编辑，也可手动填写。"></textarea>
+          <p id="reference-note" class="analysis-note" role="status"></p>
+          <div class="action-row"><button id="profile-save" class="primary" type="button">保存档案</button></div>
+          <details id="legacy-photos" class="tolerance" hidden><summary>旧档案的其他照片</summary><div id="legacy-list" class="refs"></div></details>
+        </section>
+        <section data-pane="target">
+          <div class="section-head"><h2><label for="prompt">目标图条件</label></h2><button id="analyze-target" type="button">AI 分析目标图</button></div>
+          
+          
+          <div id="swap-hair-options" class="swap-hair-options" hidden>
+            <p id="swap-hair-source"></p>
+            <label for="swap-hair-description">参考发型描述</label>
+            <textarea id="swap-hair-description" maxlength="800" placeholder="点「AI 分析目标图」读取参考自拍的发型，也可以补充你在图上看到的细节。"></textarea>
+          </div>
+          <textarea id="prompt" maxlength="3000" placeholder="记录原图的角度、视线、表情和光线。"></textarea>
+          <p id="target-note" class="analysis-note" role="status"></p>
+          <button id="to-profile" type="button">下一步：参考档案</button>
+        </section>
+        <section data-pane="target">
+          <h2>从风格库找目标图</h2>
+          <div class="action-row"><button id="style-face-search" type="button">按我的脸型匹配</button></div>
+          <p id="style-face-status" class="analysis-note" role="status"></p>
+          <div id="style-face-matches" class="style-face-matches"></div>
+        </section>
+        <section data-pane="prompt" hidden><h2>本次参考图</h2><p>默认勾选档案里的参考照。最多使用三张，可取消勾选或换用补充照。</p><div id="swap-refs" class="swap-refs"></div><button id="extra-pick" type="button">添加本次参考图</button><input id="extra-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden><label for="quality">生成质量</label><select id="quality"><option value="medium">标准质量</option><option value="high">高质量</option><option value="low">快速预览</option></select><p id="swap-hair-mode" hidden></p><div class="action-row"><button id="generate" class="primary" type="button">确认参考并换脸</button></div></section>
+        <section data-pane="review" hidden><h2>成品保存</h2><p>可从验收记录切换候选图。</p><button id="save" type="button" disabled>保存当前成品</button></section>
+        <section>
+          <div class="provider-row">
+            <label for="provider">AI 连接方式</label>
+            <div class="provider-choice">
+              <select id="provider"><option value="codex">服务器 Codex</option></select>
+              <output id="image-card-balance" aria-label="服务器 Codex 出图额度" hidden></output>
+            </div>
+          </div>
+          <p id="codex-connection" role="status">正在检查本机 Codex 登录状态…</p>
+          <div id="image-cards" class="image-card-panel" role="region" aria-labelledby="image-card-title" hidden>
+            <div class="image-card-heading">
+              <h2 id="image-card-title">卡密拿额度</h2>
+            </div>
+            <ul class="image-card-packs" aria-label="出图套餐">
+              <li><strong>10 张</strong><span>¥5</span></li>
+              <li><strong>20 张</strong><span>¥10</span></li>
+              <li><strong>30 张</strong><span>¥15</span></li>
+              <li><strong>50 张</strong><span>¥25</span></li>
+            </ul>
+            <span class="image-card-buy">本机版：未启用卡密购买/兑换</span>
+            <form id="image-card-redeem">
+              <label for="image-card-code">购买后回到这里兑换</label>
+              <div class="image-card-fields">
+                <input id="image-card-code" name="code" required maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="粘贴 IMG- 开头的卡密">
+                <button type="submit">兑换</button>
+              </div>
+            </form>
+            <p id="image-card-status" role="status"></p>
+            <p id="image-card-reserve" hidden></p>
+            <p>兑换后开通服务器 Codex，张数加到当前账号。每张卡密仅可兑换一次。限额账号每张成片扣 1 次，生成失败不扣。</p>
+          </div>
+          <div id="api-settings" hidden><label for="api-key">OpenAI API 密钥</label><input id="api-key" type="password" autocomplete="off" placeholder="仅用于本次页面会话"></div>
+          <form id="compatible-settings" hidden>
+            <label for="compatible-base-url">接口地址</label><input id="compatible-base-url" name="baseURL" type="url" required placeholder="https://api.example.com/v1">
+            <label for="compatible-vision">分析接口</label><select id="compatible-vision" name="vision"><option value="responses">Responses</option><option value="chat/completions">Chat Completions</option></select>
+            <p id="compatible-vision-hint" class="analysis-note" hidden>TeamoRouter 的 GPT 分析模型建议使用 Responses。</p>
+            <label for="compatible-analysis-model">分析模型</label><input id="compatible-analysis-model" name="analysisModel" maxlength="200" required>
+            <label for="compatible-image-model">图片编辑模型</label><input id="compatible-image-model" name="imageModel" maxlength="200" required>
+            <label for="compatible-key">API 密钥</label><input id="compatible-key" name="key" type="password" maxlength="2048" autocomplete="new-password">
+            <label><input name="enabled" type="checkbox"> 允许已登录账户使用</label>
+            <div class="action-row"><button type="submit" disabled>保存设置</button><button id="compatible-test" type="button" disabled>测试分析</button></div>
+            <p class="analysis-note">保存设置后可用内置样图测试一次，可能产生 API 费用。</p>
+            <p id="compatible-status" role="status"></p>
+          </form>
+          <p>分析、出图和视觉复核会通过所选方式发送对应图片。</p><p id="status" role="status" aria-live="polite"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="side-editor">
+    <div class="section-head"><h2>标注侧脸轮廓</h2><button id="side-editor-close" type="button">取消</button></div>
+    <p id="side-editor-status" role="status"></p>
+    <canvas id="side-editor-canvas" aria-label="点选侧脸轮廓位置"></canvas>
+    <div id="side-editor-points" class="action-row"></div>
+    <label id="side-editor-confirm-label" class="check-line" hidden><input id="side-editor-confirm" type="checkbox"> 已确认与参考照方向、俯仰和表情接近</label>
+    <div class="action-row"><button id="side-editor-save" type="button" class="primary">使用这组坐标</button></div>
+  </dialog>
+<dialog id="xq-admin" class="xq-admin-dialog">
+    <div class="xq-admin-head">
+      <h2>账户管理 <small>星启Ai · 管理员</small></h2>
+      <button id="xq-admin-close" type="button">关闭</button>
+    </div>
+    <p class="xq-admin-tip">在这里创建账户、设置额度、重置密码或禁用用户。所有账户仅保存在本机。</p>
+
+    <div class="xq-admin-section">
+      <h3>创建新账户</h3>
+      <form id="xq-user-create" class="xq-user-create">
+        <label>用户名 <input name="name" required minlength="2" maxlength="40" autocomplete="off" placeholder="例如 zhangsan"></label>
+        <label>初始密码 <input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="留空自动生成临时密码"></label>
+        <label>额度（张） <input name="quota" type="number" min="0" max="100000" value="40"></label>
+        <label>角色
+          <select name="role"><option value="customer">普通用户</option><option value="owner">管理员</option></select>
+        </label>
+        <button class="primary" type="submit">创建账户</button>
+      </form>
+      <p id="xq-create-result" class="xq-tip-strong" role="status"></p>
+    </div>
+
+    <div class="xq-admin-section">
+      <div class="xq-admin-head"><h3>所有账户</h3><button id="xq-users-refresh" type="button">刷新</button></div>
+      <table class="xq-users-table">
+        <thead><tr><th>用户名</th><th>角色</th><th>已用/额度</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="xq-users-body"></tbody>
+      </table>
+      <p id="xq-admin-status" role="status"></p>
+    </div>
+
+    <div class="xq-admin-section xq-admin-ai">
+      <h3>接入 AI 接口</h3>
+      <p>在右侧「AI 连接方式」下拉中选择 <b>兼容 API</b>，然后填写接口地址 / 分析模型 / 图片编辑模型 / API 密钥，保存即可启用。支持 OpenAI 兼容的国内外接口（OpenAI、Azure OpenAI、通义千问/百炼、豆包/火山方舟、智谱、DeepSeek、硅基流动、OpenRouter 等）。</p>
+      <p class="xq-admin-tip">当前接口状态：<span id="xq-ai-status">读取中…</span></p>
+    </div>
+  </dialog>
+  <script type="module" src="/xingqi-admin.js"></script>
+</body>
+</html>

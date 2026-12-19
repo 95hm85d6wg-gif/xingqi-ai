@@ -1,0 +1,11 @@
+{
+  "name": "local-face-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local clone backend for the 影像工作台 frontend (zero dependencies, Node >= 22.5)",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

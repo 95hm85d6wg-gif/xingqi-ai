@@ -1,0 +1,244 @@
+/* xingqi-theme.css — 星启Ai 星空主题 (loaded after style.css, overrides the green theme) */
+
+:root {
+  color-scheme: dark;
+  --base: #070a1a;
+  --panel: #0e1330;
+  --panel-soft: #121938;
+  --edge: #2a3266;
+  --edge-soft: #1d2450;
+  --muted: #9aa6d4;
+  --ink: #eef1ff;
+  --green: #8b9cff;          /* the primary accent (was green) */
+  --accent: #8b9cff;
+  --accent2: #c084fc;
+  --accent3: #4cc9f0;
+  --warn: #ffb454;
+  --danger: #ff8fa3;
+  --ok: #7ee7c7;
+  --glow: 0 0 0 1px rgba(139,156,255,.25), 0 0 24px rgba(139,156,255,.22);
+}
+
+html { background: var(--base); }
+
+body {
+  color: var(--ink);
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(76,201,240,.16), transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, rgba(192,132,252,.18), transparent 55%),
+    radial-gradient(1000px 700px at 60% 110%, rgba(139,156,255,.14), transparent 60%),
+    var(--base);
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ---- starfield (pure CSS, fixed layer behind content) ---- */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 44%, #cfd8ff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 46% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 34%, #f0d8ff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 82% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 68%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 78%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 62%, #d8e2ff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 76% 82%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 58%, #e7d4ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 90%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 50% 50%, #d6ddff 50%, transparent 51%);
+  background-size: 520px 420px, 640px 540px, 720px 600px, 560px 460px, 800px 620px, 660px 560px,
+                   700px 580px, 600px 500px, 760px 640px, 540px 440px, 700px 560px, 820px 660px;
+  opacity: .75;
+  animation: xq-twinkle 7s ease-in-out infinite alternate;
+}
+body::after {
+  background-image:
+    radial-gradient(1px 1px at 18% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 42% 62%, #c9d4ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 72%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 88%, #fff 50%, transparent 51%);
+  background-size: 300px 260px, 360px 320px, 280px 300px, 420px 340px, 340px 280px;
+  opacity: .5;
+  animation: xq-twinkle 11s ease-in-out infinite alternate-reverse;
+}
+@keyframes xq-twinkle { from { opacity: .35; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+/* keep real content above the starfield */
+.top, main, header, .account-shell, dialog, .toast-container { position: relative; z-index: 1; }
+
+/* ---- typography ---- */
+h1 { letter-spacing: .08em; }
+h1, h2 { color: var(--ink); }
+p { color: var(--muted); }
+
+/* ---- header / brand ---- */
+.top {
+  background: rgba(8, 11, 30, .78);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(139,156,255,.18);
+  box-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+.brand .mark, .mark {
+  background: linear-gradient(135deg, #4cc9f0, #8b9cff 45%, #c084fc);
+  color: #07102a;
+  box-shadow: 0 0 18px rgba(139,156,255,.55), 0 0 42px rgba(192,132,252,.35);
+  border-radius: 11px;
+}
+.brand h1 {
+  background: linear-gradient(90deg, #a5d8ff, #c0b3ff 55%, #e9c3ff);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+.tools { gap: 8px; }
+.tools button, .tools a {
+  background: rgba(139,156,255,.08);
+  border-color: rgba(139,156,255,.28);
+  color: var(--ink);
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.tools button:hover:not(:disabled) {
+  background: rgba(139,156,255,.18);
+  border-color: rgba(139,156,255,.65);
+  box-shadow: 0 0 14px rgba(139,156,255,.35);
+}
+
+/* ---- inputs & buttons ---- */
+button, select, input, textarea {
+  background: rgba(18, 24, 52, .9);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+button:hover:not(:disabled) { border-color: rgba(139,156,255,.7); box-shadow: 0 0 12px rgba(139,156,255,.25); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,156,255,.18); }
+input::placeholder, textarea::placeholder { color: #6f7aa8; }
+button.primary, .btn-primary, button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5b6cff, #8b5cf6 60%, #b06cff);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 4px 22px rgba(110,100,255,.5);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) { box-shadow: 0 4px 30px rgba(150,130,255,.7); filter: brightness(1.08); }
+
+/* ---- workflow nav pills ---- */
+.workflow button[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(76,201,240,.22), rgba(139,156,255,.28) 55%, rgba(192,132,252,.26));
+  border-color: rgba(139,156,255,.75);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(139,156,255,.35), inset 0 0 12px rgba(192,132,252,.12);
+}
+.workflow button[aria-pressed="false"] { background: rgba(18,24,52,.55); border-color: var(--edge-soft); color: var(--muted); }
+
+/* ---- panels / glass cards ---- */
+.panel, .glass-card, .surface {
+  background: linear-gradient(180deg, rgba(18,24,56,.86), rgba(10,14,36,.88));
+  border: 1px solid rgba(139,156,255,.2);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter: blur(10px);
+}
+.panel-head, .section-head { border-color: rgba(139,156,255,.14); }
+.panel-head h2, .section-head h2 { color: var(--ink); }
+
+/* ---- misc accents ---- */
+.analysis-note { color: var(--muted); }
+.local { color: #aab6e6; }
+.local::before { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+a { color: var(--accent3); }
+a:hover { color: #9be3ff; }
+details summary { color: var(--muted); }
+details summary:hover { color: var(--ink); }
+.plan-badge, .step-num { background: linear-gradient(135deg,#4cc9f0,#8b9cff); color: #07102a; }
+select option { background: #101632; color: var(--ink); }
+
+/* ---- dialogs / toast ---- */
+dialog { background: #0d1230; border: 1px solid rgba(139,156,255,.35); border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(139,156,255,.15); color: var(--ink); }
+dialog::backdrop { background: rgba(3,5,16,.72); backdrop-filter: blur(4px); }
+.toast-content { background: #141b3d; border: 1px solid rgba(139,156,255,.4); color: var(--ink); }
+
+/* ---- scrollbars ---- */
+* { scrollbar-color: #3a4480 #0b1028; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0b1028; }
+::-webkit-scrollbar-thumb { background: #313c7a; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #4452a8; }
+
+/* ================= login page (inline .account-shell layout) ================= */
+.account-shell {
+  background: linear-gradient(180deg, rgba(18,24,56,.9), rgba(10,14,36,.92)) !important;
+  border: 1px solid rgba(139,156,255,.22) !important;
+  box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 60px rgba(139,156,255,.14) !important;
+  backdrop-filter: blur(14px);
+}
+.account-shell h1 {
+  background: linear-gradient(90deg, #a5d8ff, #c0b3ff 55%, #e9c3ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.account-shell::before { content: "✦ 星启创作台 ✦"; display: block; text-align: center; color: var(--accent3); letter-spacing: .3em; font-size: 12px; margin-bottom: 6px; }
+
+/* ---- xingqi extras: star badge on active steps, subtle neon for status ---- */
+[role="status"] { text-wrap: pretty; }
+::selection { background: rgba(139,156,255,.45); color: #fff; }
+
+/* ================= xingqi admin dialog & brand ================= */
+.brand-sub { font-size: 12px; color: var(--muted); letter-spacing: .18em; margin-left: 4px; border-left: 1px solid rgba(139,156,255,.3); padding-left: 10px; }
+
+.xq-admin-dialog { width: min(880px, 94vw); max-height: 88vh; padding: 22px 24px 26px; overflow: auto; }
+.xq-admin-dialog h2 small { font-weight: 400; color: var(--accent3); font-size: 12px; letter-spacing: .1em; margin-left: 8px; }
+.xq-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xq-admin-head h3 { margin: 0; font-size: 15px; }
+.xq-admin-tip { font-size: 13px; }
+.xq-admin-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(139,156,255,.16); }
+.xq-admin-section h3 { font-size: 15px; margin: 0 0 10px; color: var(--ink); }
+.xq-user-create { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.xq-user-create label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.xq-user-create input, .xq-user-create select { width: 100%; }
+.xq-tip-strong { color: var(--accent3); font-size: 13px; margin-top: 8px; min-height: 1.2em; }
+.xq-users-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.xq-users-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 7px 8px; border-bottom: 1px solid rgba(139,156,255,.22); font-size: 12px; }
+.xq-users-table td { padding: 8px; border-bottom: 1px solid rgba(139,156,255,.1); vertical-align: middle; }
+.xq-users-table tr:hover td { background: rgba(139,156,255,.05); }
+.xq-user-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.xq-user-actions button { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+.xq-user-actions .xq-danger { border-color: rgba(255,143,163,.45); color: #ffb3c1; }
+.xq-user-actions .xq-danger:hover:not(:disabled) { border-color: #ff8fa3; box-shadow: 0 0 12px rgba(255,143,163,.3); }
+.xq-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: rgba(126,231,199,.14); color: var(--ok); border: 1px solid rgba(126,231,199,.35); }
+.xq-badge-off { background: rgba(255,143,163,.14); color: var(--danger); border-color: rgba(255,143,163,.35); }
+#xq-admin-status { margin-top: 8px; font-size: 13px; color: var(--accent3); min-height: 1.2em; }
+#xq-admin-status[data-error="true"] { color: var(--danger); }
+.xq-admin-ai p { font-size: 13px; line-height: 1.7; margin: 4px 0; }
+@media (max-width: 900px) { .xq-user-create { grid-template-columns: 1fr 1fr; } .xq-user-create button { grid-column: 1 / -1; } }
+
+/* ---- 兼容 API / 设置表单：竖排更好看 ---- */
+#compatible-settings { display: grid; gap: 6px; margin-top: 10px; }
+#compatible-settings > label { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+#compatible-settings > label input:not([type=checkbox]),
+#compatible-settings > label select { display: block; width: 100%; margin-top: 4px; }
+#compatible-settings > label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; }
+#compatible-settings .action-row { display: flex; gap: 8px; margin-top: 8px; }
+#api-settings { display: grid; gap: 6px; margin-top: 8px; }
+#api-settings label { font-size: 12px; color: var(--muted); }
+#api-settings input { display: block; width: 100%; margin-top: 4px; }
+#codex-connection { margin-top: 6px; }
+
+/* ---- 管理员对话框小屏优化 ---- */
+@media (max-width: 760px) {
+  .xq-user-create { grid-template-columns: 1fr; }
+  .xq-users-table th:nth-child(3), .xq-users-table td:nth-child(3) { display: none; }
+}

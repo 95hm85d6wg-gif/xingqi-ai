@@ -1,0 +1,22 @@
+# 运行时数据（含 API 密钥、账号、生成图片）—— 绝不提交
+/data/
+/.env
+*.env
+*.sqlite
+*.sqlite-*
+*.db
+
+# 日志
+*.log
+
+# 测试临时产物
+_chrome_*/
+_shots/
+*.tmp
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
