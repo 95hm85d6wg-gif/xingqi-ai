@@ -1,0 +1,9 @@
+# 复制为 Caddyfile，把 ai.example.com 换成你自己的域名（该域名 A 记录需指向服务器公网 IP）。
+# Caddy 会自动申请 Let's Encrypt 证书，并自动反向代理到容器内的 xingqi-ai:8787。
+ai.example.com {
+    encode zstd gzip
+    reverse_proxy xingqi-ai:8787 {
+        # 允许大图上传（工作台图片以 base64 JSON 传输，可到几十 MB）
+        flush_interval -1
+    }
+}

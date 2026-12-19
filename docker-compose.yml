@@ -1,0 +1,56 @@
+# 星启Ai — 一键部署（Docker Compose）
+#
+# 用法（在项目目录下）：
+#   cp .env.example .env      # 填 AI_* 配置，并改掉 DEMO_PASSWORD
+#   docker compose up -d --build            # 只起应用（仅本机 8787 可访问）
+#   cp Caddyfile.example Caddyfile          # 有域名时：改域名后再起 Caddy
+#   docker compose --profile https up -d    # 应用 + Caddy（80/443，自动 HTTPS）
+#
+# 说明：应用容器只绑定 127.0.0.1:8787，不直接暴露公网；
+#       对外由 Caddy（或 Nginx / 云负载均衡）反向代理，并负责 HTTPS。
+#
+services:
+  xingqi-ai:
+    build: .
+    image: xingqi-ai:latest
+    container_name: xingqi-ai
+    restart: unless-stopped
+    # 只绑定本机；由 Caddy / 云 LB / Nginx 对外提供 80/443
+    ports:
+      - "127.0.0.1:8787:8787"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8787"
+    volumes:
+      # 数据（SQLite + 输出图）持久化在宿主机 ./data
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # 可选：Caddy 自动 HTTPS（有域名时启用）
+  # 启用：cp Caddyfile.example Caddyfile（改域名），然后
+  #       `docker compose --profile https up -d --build`
+  caddy:
+    image: caddy:2-alpine
+    container_name: xingqi-caddy
+    restart: unless-stopped
+    profiles: ["https"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - xingqi-ai
+
+volumes:
+  caddy_data:
+  caddy_config:

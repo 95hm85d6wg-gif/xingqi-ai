@@ -1,4 +1,4 @@
-﻿* text=auto
+* text=auto
 *.mjs text eol=lf
 *.js text eol=lf
 *.css text eol=lf
@@ -9,3 +9,5 @@
 *.wasm binary
 *.task binary
 *.tflite binary
+*.sh text eol=lf
+Dockerfile text eol=lf

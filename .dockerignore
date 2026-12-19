@@ -1,0 +1,15 @@
+# 不进入镜像：数据/密钥/仓库/测试截图
+data/
+.env
+.git/
+.gitignore
+.gitattributes
+docs/
+test-*.mjs
+_chrome_*/
+_shots/
+*.log
+deploy/
+Dockerfile
+docker-compose.yml
+Caddyfile*

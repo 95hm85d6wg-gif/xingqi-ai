@@ -17,6 +17,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(__dirname, 'public');
 const DATA = path.join(__dirname, 'data');
 const PORT = Number(process.env.PORT || 8787);
+// 默认只监听本机回环（127.0.0.1）；部署到服务器/局域网时可设 HOST=0.0.0.0。
+const HOST = process.env.HOST || '127.0.0.1';
 
 fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(path.join(DATA, 'outputs'), { recursive: true });
@@ -891,7 +893,9 @@ function routeRegex(pattern) {
   return rx;
 }
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, HOST, () => {
   const s = readAiSettings();
-  console.log(`[星启Ai] http://127.0.0.1:${PORT}/  (AI: ${s.key ? s.source + ' → ' + s.baseURL + ' / ' + s.model : 'mock — 在页面「兼容 API」设置或 .env 里配置密钥'})`);
+  const shownHost = HOST === '0.0.0.0' ? '本机IP或域名' : HOST;
+  console.log(`[星启Ai] http://${shownHost}:${PORT}/  (监听 ${HOST}:${PORT})`);
+  console.log(`[星启Ai] AI: ${s.key ? s.source + ' → ' + s.baseURL + ' / ' + s.model + ' / 图片模型 ' + s.imageModel : 'mock — 在页面「兼容 API」设置或 .env 里配置密钥'}`);
 });
