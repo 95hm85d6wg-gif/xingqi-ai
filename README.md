@@ -149,6 +149,7 @@ local-face-studio/
     vision/v1/...       # MediaPipe 模型 + wasm
   data/                 # 运行时数据（SQLite + 输出图）— gitignore
   docs/screenshots/     # 界面截图
+  docs/FRONTEND.md      # ★ 前端修改指南：架构 / 入口行号 / API 契约 / 改造配方
   deploy/deploy.sh      # 云服务器一键部署（Node + systemd + 可选 Caddy HTTPS）
   Dockerfile            # 生产镜像（node:24-alpine）
   docker-compose.yml    # 应用 + 可选 Caddy 自动 HTTPS
@@ -169,6 +170,9 @@ local-face-studio/
 
 星空主题：深空底 `#070a1a` + 纯 CSS 星点闪烁 + 蓝紫渐变强调。
 截图见 [docs/screenshots](docs/screenshots)。
+
+**想改前端？** 先看 [docs/FRONTEND.md](docs/FRONTEND.md) —— 什么时候该改哪个文件、
+app.js 里每个流程的函数与行号、前后端 API 契约、常见改动配方（改品牌/换配色/加按钮/换排版/改提示词）以及必知的坑。
 
 ## 安全说明
 
